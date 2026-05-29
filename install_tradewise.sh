@@ -4,7 +4,7 @@
 #  For DigitalOcean Ubuntu 24.04 droplets only
 #
 #  Usage:
-#  curl -o install_tradewise.sh https://raw.githubusercontent.com/YOUR_USERNAME/tradewise/main/install_tradewise.sh
+#  curl -o install_tradewise.sh https://raw.githubusercontent.com/tradewise-app/tradewise/main/install_tradewise.sh
 #  bash install_tradewise.sh
 # ============================================================
 
