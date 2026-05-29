@@ -43,7 +43,7 @@ Every trading day:
 **Install on a fresh Ubuntu 24.04 droplet:**
 
 ```bash
-curl -o install_tradewise.sh https://raw.githubusercontent.com/YOUR_USERNAME/tradewise/main/install_tradewise.sh
+curl -o install_tradewise.sh https://raw.githubusercontent.com/tradewise-app/tradewise/main/install_tradewise.sh
 bash install_tradewise.sh
 ```
 
