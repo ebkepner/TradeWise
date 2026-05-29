@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeWise</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg:#f8fafc; --surface:#fff; --surface2:#f1f5f9; --border:#e2e8f0;
+  --text:#0f172a; --dim:#64748b; --mid:#475569;
+  --green:#059669; --red:#dc2626; --yellow:#d97706; --blue:#2563eb;
+  --purple:#7c3aed; --sans:'DM Sans',sans-serif; --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}
+
+/* Header */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.logo{font-weight:700;font-size:20px;color:var(--blue);letter-spacing:-0.5px}
+.logo span{color:var(--text)}
+.regime-pill{font-family:var(--mono);font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;letter-spacing:1px}
+.BULLISH{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.BEARISH{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.UNCERTAIN{background:#fef9c3;color:#854d0e;border:1px solid #fef08a}
+.header-right{display:flex;align-items:center;gap:12px}
+.update-time{font-family:var(--mono);font-size:11px;color:var(--dim)}
+
+/* Main layout */
+.main{padding:24px;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 380px;gap:20px}
+@media(max-width:900px){.main{grid-template-columns:1fr;padding:16px}}
+
+/* Left column */
+.left-col{display:flex;flex-direction:column;gap:16px}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.card-title{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
+.card-body{padding:18px}
+
+/* Bot status */
+.status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--surface2);border-radius:8px;padding:12px}
+.stat-label{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.stat-value{font-family:var(--mono);font-size:18px;font-weight:600}
+.up{color:var(--green)} .down{color:var(--red)} .neutral{color:var(--yellow)}
+
+/* Position bar */
+.position-bar{background:var(--surface2);border-radius:8px;padding:14px;margin-bottom:12px}
+.pos-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pos-label{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.pos-value{font-family:var(--mono);font-size:13px;font-weight:600}
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:var(--green);border-radius:3px;transition:width 0.5s}
+
+/* History */
+.history-item{padding:8px 0;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--mid)}
+.history-item:last-child{border-bottom:none}
+.history-time{color:var(--dim);font-size:10px}
+
+/* Signals */
+.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.signal-card{background:var(--surface2);border-radius:8px;padding:12px;text-align:center}
+.signal-label{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.signal-value{font-family:var(--mono);font-size:20px;font-weight:600}
+.signal-sub{font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:2px}
+
+/* P&L summary */
+.pnl-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.pnl-row:last-child{border-bottom:none;font-weight:600}
+
+/* Right column — Claude assistant */
+.assistant-col{display:flex;flex-direction:column;gap:0;height:calc(100vh - 120px);position:sticky;top:80px}
+.chat-container{background:var(--surface);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;height:100%}
+.chat-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.chat-avatar{width:32px;height:32px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:14px}
+.chat-title{font-weight:600;font-size:14px}
+.chat-sub{font-size:11px;color:var(--dim)}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.message{max-width:85%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.message.assistant{background:var(--surface2);color:var(--text);border-bottom-left-radius:4px;align-self:flex-start}
+.message.user{background:var(--blue);color:white;border-bottom-right-radius:4px;align-self:flex-end}
+.message.typing{background:var(--surface2);align-self:flex-start}
+.typing-dots{display:flex;gap:4px;padding:4px 0}
+.typing-dots span{width:6px;height:6px;background:var(--dim);border-radius:50%;animation:bounce 1.2s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.chat-input-area{padding:12px;border-top:1px solid var(--border)}
+.chat-input-row{display:flex;gap:8px}
+.chat-input{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-family:var(--sans);font-size:13px;outline:none;resize:none;max-height:80px}
+.chat-input:focus{border-color:var(--blue)}
+.send-btn{background:var(--blue);color:white;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:16px;transition:background 0.15s}
+.send-btn:hover{background:#1d4ed8}
+.send-btn:disabled{background:var(--border);cursor:not-allowed}
+.quick-questions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.quick-q{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:4px 10px;font-size:11px;cursor:pointer;color:var(--mid);transition:all 0.15s}
+.quick-q:hover{border-color:var(--blue);color:var(--blue)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="logo">Trade<span>Wise</span></div>
+    <div id="regime-pill" class="regime-pill UNCERTAIN">—</div>
+  </div>
+  <div class="header-right">
+    <div class="update-time" id="update-time">Loading...</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Left column -->
+  <div class="left-col">
+
+    <!-- Bot status -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Bot Status</div>
+        <div id="mode-badge" style="font-family:var(--mono);font-size:12px;font-weight:600;color:var(--dim)">IDLE</div>
+      </div>
+      <div class="card-body">
+        <div class="status-grid">
+          <div class="stat">
+            <div class="stat-label">Today P&L</div>
+            <div class="stat-value" id="unrealized">$0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Total P&L</div>
+            <div class="stat-value" id="realized-pnl">$0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Win Rate</div>
+            <div class="stat-value" id="win-rate">—</div>
+          </div>
+        </div>
+
+        <div class="position-bar" id="position-bar" style="display:none">
+          <div class="pos-row">
+            <div class="pos-label">Position</div>
+            <div class="pos-value" id="pos-symbol">—</div>
+          </div>
+          <div class="pos-row">
+            <div class="pos-label">Entry → Current</div>
+            <div class="pos-value" id="pos-prices">—</div>
+          </div>
+          <div class="pos-row">
+            <div class="pos-label">Target</div>
+            <div class="pos-value" id="pos-target">—</div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div id="history-list"></div>
+      </div>
+    </div>
+
+    <!-- Market signals -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Market Signals</div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--dim)" id="sig-updated">—</div>
+      </div>
+      <div class="card-body">
+        <div class="signals">
+          <div class="signal-card">
+            <div class="signal-label">TQQQ</div>
+            <div class="signal-value" id="sig-tqqq">—</div>
+            <div class="signal-sub" id="sig-tqqq-sub">current price</div>
+          </div>
+          <div class="signal-card">
+            <div class="signal-label">Pred High</div>
+            <div class="signal-value up" id="sig-pred-high">—</div>
+            <div class="signal-sub">ATR target</div>
+          </div>
+          <div class="signal-card">
+            <div class="signal-label">Pred Low</div>
+            <div class="signal-value down" id="sig-pred-low">—</div>
+            <div class="signal-sub">ATR support</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P&L summary -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Performance Summary</div>
+      </div>
+      <div class="card-body">
+        <div class="pnl-row">
+          <span style="color:var(--dim)">Total Realized P&L</span>
+          <span id="sum-realized">$0.00</span>
+        </div>
+        <div class="pnl-row">
+          <span style="color:var(--dim)">Trades Completed</span>
+          <span id="sum-cycles">0</span>
+        </div>
+        <div class="pnl-row">
+          <span style="color:var(--dim)">Wins / Losses</span>
+          <span id="sum-wl">0 / 0</span>
+        </div>
+        <div class="pnl-row">
+          <span style="color:var(--dim)">Win Rate</span>
+          <span id="sum-winrate">—</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right column — Claude assistant -->
+  <div class="assistant-col">
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="chat-avatar">🤖</div>
+        <div>
+          <div class="chat-title">TradeWise Assistant</div>
+          <div class="chat-sub">Ask me anything about your trades</div>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="message assistant">
+          Hi! I'm your TradeWise assistant. I can explain what the bot is doing, what market signals mean, or answer any questions about your trading activity. What would you like to know?
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <div class="quick-questions">
+          <button class="quick-q" onclick="askQuick('Why did the bot just sell?')">Why did it sell?</button>
+          <button class="quick-q" onclick="askQuick('What does BULLISH regime mean?')">What is BULLISH?</button>
+          <button class="quick-q" onclick="askQuick('How much money am I making?')">My P&L?</button>
+          <button class="quick-q" onclick="askQuick('Is today a good day to trade?')">Good day to trade?</button>
+          <button class="quick-q" onclick="askQuick('Explain the strategy in simple terms')">How does this work?</button>
+        </div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chat-input" placeholder="Ask anything..." rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()">↑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let botStatus = {};
+
+// ── Load bot status ────────────────────────────────────────────────────────────
+async function loadStatus() {
+  try {
+    const r = await fetch('/api/status');
+    if (!r.ok) return;
+    botStatus = await r.json();
+
+    const mode    = botStatus.mode || 'IDLE';
+    const regime  = botStatus.regime || 'UNCERTAIN';
+    const unreal  = botStatus.unrealized || 0;
+    const realPnl = botStatus.realized_pnl || 0;
+    const winRate = botStatus.win_rate || 0;
+
+    // Header
+    const pill = document.getElementById('regime-pill');
+    pill.textContent = regime;
+    pill.className = 'regime-pill ' + regime;
+
+    document.getElementById('mode-badge').textContent = mode;
+    document.getElementById('update-time').textContent = 'Updated ' + new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+
+    // Stats
+    const unrEl = document.getElementById('unrealized');
+    unrEl.textContent = (unreal >= 0 ? '+' : '') + '$' + Math.abs(unreal).toFixed(0);
+    unrEl.className = 'stat-value ' + (unreal >= 0 ? 'up' : 'down');
+
+    const pnlEl = document.getElementById('realized-pnl');
+    pnlEl.textContent = (realPnl >= 0 ? '+' : '') + '$' + Math.abs(realPnl).toFixed(0);
+    pnlEl.className = 'stat-value ' + (realPnl >= 0 ? 'up' : 'down');
+
+    document.getElementById('win-rate').textContent = winRate.toFixed(0) + '%';
+    document.getElementById('win-rate').className = 'stat-value ' + (winRate >= 60 ? 'up' : winRate >= 40 ? 'neutral' : 'down');
+
+    // Position bar
+    const posBar = document.getElementById('position-bar');
+    if (mode === 'BULLISH' || mode === 'BEARISH') {
+      posBar.style.display = 'block';
+      document.getElementById('pos-symbol').textContent = (botStatus.shares || 0) + 'x ' + (botStatus.symbol || '');
+      document.getElementById('pos-prices').textContent = '$' + (botStatus.entry_price || 0).toFixed(2) + ' → $' + (botStatus.current_price || 0).toFixed(2);
+      document.getElementById('pos-target').textContent = '$' + (botStatus.target_price || 0).toFixed(2);
+
+      // Progress toward target
+      const entry  = botStatus.entry_price || 0;
+      const curr   = botStatus.current_price || 0;
+      const target = botStatus.target_price || 0;
+      const pct    = target > entry ? Math.min(100, Math.max(0, (curr - entry) / (target - entry) * 100)) : 0;
+      document.getElementById('progress-fill').style.width = pct + '%';
+    } else {
+      posBar.style.display = 'none';
+    }
+
+    // Signals
+    const t = botStatus.targets || {};
+    document.getElementById('sig-tqqq').textContent = botStatus.current_price ? '$' + botStatus.current_price.toFixed(2) : '—';
+    document.getElementById('sig-pred-high').textContent = t.pred_high ? '$' + t.pred_high.toFixed(2) : '—';
+    document.getElementById('sig-pred-low').textContent  = t.pred_low  ? '$' + t.pred_low.toFixed(2)  : '—';
+    document.getElementById('sig-updated').textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+
+    // History
+    const hist = (botStatus.history || []).slice().reverse().slice(0, 5);
+    document.getElementById('history-list').innerHTML = hist.map(h =>
+      `<div class="history-item">
+        <div class="history-time">${(h.time||'').slice(0,16).replace('T',' ')}</div>
+        <div>${h.action || ''}</div>
+      </div>`
+    ).join('');
+
+    // Summary
+    document.getElementById('sum-realized').textContent  = (realPnl >= 0 ? '+' : '') + '$' + Math.abs(realPnl).toFixed(2);
+    document.getElementById('sum-realized').style.color  = realPnl >= 0 ? 'var(--green)' : 'var(--red)';
+    document.getElementById('sum-cycles').textContent    = botStatus.cycle_count || 0;
+    document.getElementById('sum-wl').textContent        = (botStatus.wins || 0) + ' / ' + (botStatus.losses || 0);
+    document.getElementById('sum-winrate').textContent   = winRate.toFixed(1) + '%';
+
+  } catch(e) {
+    console.error('Status load error:', e);
+  }
+}
+
+// ── Claude assistant ──────────────────────────────────────────────────────────
+function buildContext() {
+  const s = botStatus;
+  return `You are the TradeWise assistant, helping a user understand their algorithmic trading bot.
+
+Current bot status:
+- Mode: ${s.mode || 'IDLE'}
+- Market regime: ${s.regime || 'UNKNOWN'}
+- Symbol held: ${s.symbol || 'none (holding cash)'}
+- Shares: ${s.shares || 0}
+- Entry price: $${s.entry_price || 0}
+- Current price: $${s.current_price || 0}
+- Target exit price: $${s.target_price || 0}
+- Unrealized P&L today: $${(s.unrealized || 0).toFixed(2)}
+- Total realized P&L: $${(s.realized_pnl || 0).toFixed(2)}
+- Wins: ${s.wins || 0} | Losses: ${s.losses || 0} | Win rate: ${(s.win_rate || 0).toFixed(1)}%
+- Last action: ${s.last_action || 'none'}
+
+Strategy explanation:
+- BULLISH regime: Bot buys TQQQ (3x leveraged Nasdaq ETF) at market open, sells when price hits 75% of the predicted daily high
+- BEARISH regime: Bot buys SQQQ (inverse 3x) at open, sells when the move plays out
+- UNCERTAIN regime: Bot places options spreads to collect premium
+- Predicted high/low are calculated using ATR (Average True Range) over 14 days
+- The bot trades once per day and holds cash overnight
+
+Answer in plain, friendly language. Keep responses concise (2-4 sentences usually). 
+If they ask about specific numbers, use the data above.
+Never give specific investment advice. Always note this is educational/informational.`;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const msg   = input.value.trim();
+  if (!msg) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  addMessage(msg, 'user');
+
+  const sendBtn = document.getElementById('send-btn');
+  sendBtn.disabled = true;
+
+  const typingId = addTyping();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: buildContext(),
+        messages: [{ role: 'user', content: msg }]
+      })
+    });
+
+    removeTyping(typingId);
+
+    if (response.ok) {
+      const data = await response.json();
+      const text = data.content?.[0]?.text || "I couldn't get a response. Please try again.";
+      addMessage(text, 'assistant');
+    } else {
+      addMessage("I'm having trouble connecting right now. Try refreshing the page.", 'assistant');
+    }
+  } catch(e) {
+    removeTyping(typingId);
+    addMessage("Connection error. Make sure you're connected to the internet.", 'assistant');
+  }
+
+  sendBtn.disabled = false;
+}
+
+function askQuick(question) {
+  document.getElementById('chat-input').value = question;
+  sendMessage();
+}
+
+function addMessage(text, role) {
+  const messages = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'message ' + role;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+  return div.id = 'msg-' + Date.now();
+}
+
+function addTyping() {
+  const messages = document.getElementById('chat-messages');
+  const id = 'typing-' + Date.now();
+  messages.innerHTML += `<div class="message typing" id="${id}">
+    <div class="typing-dots"><span></span><span></span><span></span></div>
+  </div>`;
+  messages.scrollTop = messages.scrollHeight;
+  return id;
+}
+
+function removeTyping(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+// ── Auto resize textarea ───────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('chat-input');
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 80) + 'px';
+  });
+});
+
+// ── Start ─────────────────────────────────────────────────────────────────────
+loadStatus();
+setInterval(loadStatus, 30000);
+</script>
+</body>
+</html>
